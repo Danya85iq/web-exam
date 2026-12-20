@@ -1,0 +1,75 @@
+:root {
+    --ink: #1f3a5f;
+    --ink-dark: #162a46;
+    --saffron: #f2b632;
+    --paper: #fbf9f4;
+    --bs-primary: var(--ink);
+    --bs-primary-rgb: 31, 58, 95;
+    --bs-link-color: var(--ink);
+    --bs-body-bg: var(--paper);
+    --bs-body-color: #1d2330;
+}
+
+h1,
+h2,
+h3,
+.navbar-brand {
+    font-family: "Literata", Georgia, serif;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--ink);
+    --bs-btn-border-color: var(--ink);
+    --bs-btn-hover-bg: var(--ink-dark);
+    --bs-btn-hover-border-color: var(--ink-dark);
+    --bs-btn-active-bg: var(--ink-dark);
+    --bs-btn-active-border-color: var(--ink-dark);
+    --bs-btn-disabled-bg: var(--ink);
+    --bs-btn-disabled-border-color: var(--ink);
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--ink);
+    --bs-btn-border-color: var(--ink);
+    --bs-btn-hover-bg: var(--ink);
+    --bs-btn-hover-border-color: var(--ink);
+    --bs-btn-active-bg: var(--ink);
+    --bs-btn-active-border-color: var(--ink);
+}
+
+.pagination {
+    --bs-pagination-color: var(--ink);
+    --bs-pagination-hover-color: var(--ink-dark);
+    --bs-pagination-active-bg: var(--ink);
+    --bs-pagination-active-border-color: var(--ink);
+}
+
+.site-header {
+    background-color: var(--ink);
+    border-bottom: 4px solid var(--saffron);
+}
+
+.page-section {
+    scroll-margin-top: 1rem;
+}
+
+.list-group-item-primary {
+    --bs-list-group-active-bg: #fff3d4;
+    background-color: #fff3d4;
+    border-left: 4px solid var(--saffron);
+}
+
+/* min-width нужен, чтобы text-truncate работал внутри flex-контейнера */
+.course-info {
+    min-width: 0;
+}
+
+.tutor-photo {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+}
+
+.site-footer {
+    background-color: #efeadf;
+}
