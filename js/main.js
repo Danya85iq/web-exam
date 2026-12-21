@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", function () {
     initCourses();
     initTutors();
     initOrderForm();
+    initOrderSubmit();
     bindOrderButton(
         "course-order-button", "course:selected", getSelectedCourse, "course"
     );
