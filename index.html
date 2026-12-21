@@ -95,6 +95,7 @@
             <nav aria-label="Страницы списка курсов">
                 <ul class="pagination" id="courses-pagination"></ul>
             </nav>
+            <button type="button" class="btn btn-primary" id="course-order-button" disabled>Подать заявку</button>
         </section>
 
         <section id="tutors" class="page-section mb-5">
@@ -136,6 +137,7 @@
                     <tbody id="tutors-body"></tbody>
                 </table>
             </div>
+            <button type="button" class="btn btn-primary" id="tutor-order-button" disabled>Заказать занятие с репетитором</button>
         </section>
     </main>
 
@@ -151,14 +153,99 @@
         </div>
     </footer>
 
+    <div class="modal fade" id="order-modal" tabindex="-1" aria-labelledby="order-modal-title" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <form class="modal-content" id="order-form">
+                <div class="modal-header">
+                    <h2 class="modal-title fs-5" id="order-modal-title">Оформление заявки</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="order-subject" id="order-subject-label">Курс</label>
+                            <input type="text" class="form-control" id="order-subject" readonly>
+                        </div>
+                        <div class="col-12 col-md-6" id="order-teacher-group">
+                            <label class="form-label" for="order-teacher">Преподаватель</label>
+                            <input type="text" class="form-control" id="order-teacher" readonly>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="order-date-select" id="order-date-label">Дата начала</label>
+                            <select class="form-select" id="order-date-select" required></select>
+                            <input type="date" class="form-control d-none" id="order-date-input" required>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="order-time">Время занятия</label>
+                            <select class="form-select" id="order-time" required disabled></select>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="order-duration-text" id="order-duration-label">Продолжительность</label>
+                            <input type="text" class="form-control" id="order-duration-text" readonly>
+                            <input type="number" class="form-control d-none" id="order-hours" min="1" max="40" step="1" value="1" required>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label class="form-label" for="order-persons">Количество студентов</label>
+                            <input type="number" class="form-control" id="order-persons" min="1" max="20" step="1" value="1" required>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-label">Дополнительные параметры</div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="option-early_registration">
+                            <label class="form-check-label" for="option-early_registration">Ранняя регистрация: скидка 10% (применяется автоматически)</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="option-group_enrollment">
+                            <label class="form-check-label" for="option-group_enrollment">Групповая запись от 5 человек: скидка 15% (автоматически)</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="option-intensive_course">
+                            <label class="form-check-label" for="option-intensive_course">Интенсивный курс от 5 ч/нед.: +20% (автоматически)</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="option-supplementary">
+                            <label class="form-check-label" for="option-supplementary">Дополнительные материалы: +2000 руб. за студента</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="option-personalized">
+                            <label class="form-check-label" for="option-personalized">Индивидуальные занятия: +1500 руб. за неделю курса</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="option-excursions">
+                            <label class="form-check-label" for="option-excursions">Культурные экскурсии: +25%</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="option-assessment">
+                            <label class="form-check-label" for="option-assessment">Оценка уровня владения языком: +300 руб.</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="option-interactive">
+                            <label class="form-check-label" for="option-interactive">Интерактивная онлайн-платформа: +50%</label>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <p class="fs-5 fw-semibold mb-0">Итого: <span id="order-total">0</span> руб.</p>
+                    <div>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                        <button type="submit" class="btn btn-primary" id="order-submit">Отправить</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="js/config.js"></script>
     <script src="js/dom.js"></script>
     <script src="js/notifications.js"></script>
     <script src="js/api.js"></script>
     <script src="js/pagination.js"></script>
+    <script src="js/pricing.js"></script>
     <script src="js/courses.js"></script>
     <script src="js/tutors.js"></script>
+    <script src="js/order-form.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>
