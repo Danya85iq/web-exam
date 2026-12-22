@@ -94,6 +94,111 @@ async function loadAccountData() {
     }
 }
 
+const OPTION_LABELS = {
+    early_registration: "Ранняя регистрация: скидка 10%",
+    group_enrollment: "Групповая запись: скидка 15%",
+    intensive_course: "Интенсивный курс: надбавка 20%",
+    supplementary: "Дополнительные материалы: 2000 руб. за студента",
+    personalized: "Индивидуальные занятия: 1500 руб. за неделю",
+    excursions: "Культурные экскурсии: надбавка 25%",
+    assessment: "Оценка уровня владения языком: 300 руб.",
+    interactive: "Интерактивная онлайн-платформа: надбавка 50%"
+};
+
+let orderToDelete = null;
+
+function getModal(id) {
+    return bootstrap.Modal.getOrCreateInstance(document.getElementById(id));
+}
+
+function getOrderDescription(order) {
+    if (order.course_id) {
+        const course = findById(courses, order.course_id);
+        return course ? course.description : "—";
+    }
+    const tutor = findById(tutors, order.tutor_id);
+    if (!tutor) {
+        return "—";
+    }
+    return "Преподаёт: " + tutor.languages_offered.join(", ")
+        + ". Уровень: " + tutor.language_level + ".";
+}
+
+function addDetail(list, term, value) {
+    list.append(
+        createElement("dt", "col-sm-5", term),
+        createElement("dd", "col-sm-7", value)
+    );
+}
+
+function showOrderDetails(order) {
+    const body = document.getElementById("details-body");
+    body.replaceChildren();
+    const list = createElement("dl", "row mb-0");
+    addDetail(list, "Название", getOrderTitle(order));
+    addDetail(list, "Описание", getOrderDescription(order));
+    addDetail(list, "Дата и время", formatOrderDate(order));
+    addDetail(list, "Продолжительность", order.duration + " ч.");
+    addDetail(list, "Количество студентов", order.persons);
+    body.append(list);
+
+    body.append(createElement("h3", "h6 mt-3", "Скидки и надбавки"));
+    const appliedNames = Object.keys(OPTION_LABELS).filter(function (name) {
+        return order[name];
+    });
+    const optionsList = createElement("ul", "mb-3");
+    if (appliedNames.length === 0) {
+        optionsList.append(
+            createElement("li", "list-unstyled text-muted", "Не применялись")
+        );
+    }
+    appliedNames.forEach(function (name) {
+        optionsList.append(createElement("li", "", OPTION_LABELS[name]));
+    });
+    body.append(optionsList);
+    body.append(createElement(
+        "p", "fs-5 fw-semibold mb-0",
+        "Итоговая стоимость: " + order.price + " руб."
+    ));
+    getModal("details-modal").show();
+}
+
+function askDeleteOrder(order) {
+    orderToDelete = order;
+    getModal("delete-modal").show();
+}
+
+async function confirmDelete() {
+    const button = document.getElementById("delete-confirm");
+    const orderId = orderToDelete.id;
+    button.disabled = true;
+    try {
+        await deleteOrder(orderId);
+        orders = orders.filter(function (order) {
+            return order.id !== orderId;
+        });
+        const totalPages = Math.max(1, Math.ceil(orders.length / PAGE_SIZE));
+        currentOrderPage = Math.min(currentOrderPage, totalPages);
+        renderOrders();
+        showNotification("Заявка удалена", "success");
+    } catch (error) {
+        showNotification(
+            "Не удалось удалить заявку: " + error.message, "danger"
+        );
+    } finally {
+        button.disabled = false;
+        getModal("delete-modal").hide();
+    }
+}
+
+function handleOrderAction(action, order) {
+    if (action === "details") {
+        showOrderDetails(order);
+    } else if (action === "delete") {
+        askDeleteOrder(order);
+    }
+}
+
 function initAccount() {
     document.getElementById("orders-pagination").addEventListener(
         "click",
@@ -105,6 +210,19 @@ function initAccount() {
             }
         }
     );
+    document.getElementById("orders-body").addEventListener(
+        "click",
+        function (event) {
+            const button = event.target.closest("button[data-action]");
+            const order = button
+                && findById(orders, Number(button.dataset.orderId));
+            if (order) {
+                handleOrderAction(button.dataset.action, order);
+            }
+        }
+    );
+    document.getElementById("delete-confirm")
+        .addEventListener("click", confirmDelete);
     loadAccountData();
 }
 
