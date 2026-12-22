@@ -148,11 +148,48 @@ function onOrderFormChange(event) {
     updateOrderSummary();
 }
 
+function selectValue(select, value, text) {
+    const exists = Array.from(select.options).some(function (option) {
+        return option.value === value;
+    });
+    if (!exists) {
+        const option = createElement("option", "", text);
+        option.value = value;
+        select.append(option);
+    }
+    select.value = value;
+}
+
+// Значения заявки могут отсутствовать в списках API, поэтому добавляем их
+function fillOrderForm(order) {
+    const date = order.date_start.slice(0, 10);
+    const time = order.time_start.slice(0, 5);
+    if (isCourseMode()) {
+        selectValue(
+            byId("order-date-select"), date, formatRuDate(parseLocalDate(date))
+        );
+    } else {
+        byId("order-date-input").value = date;
+    }
+    fillTimeOptions();
+    selectValue(byId("order-time"), time, time);
+    byId("order-persons").value = order.persons;
+    byId("order-hours").value = order.duration;
+    OPTION_NAMES.forEach(function (name) {
+        byId("option-" + name).checked = Boolean(order[name]);
+    });
+}
+
 function openOrderForm(context) {
     orderContext = context;
     const isCourse = isCourseMode();
     const item = context.item;
+    const order = context.order;
     byId("order-form").reset();
+
+    byId("order-modal-title").textContent = order
+        ? "Редактирование заявки" : "Оформление заявки";
+    byId("order-submit").textContent = order ? "Сохранить" : "Отправить";
 
     byId("order-subject-label").textContent = isCourse ? "Курс" : "Репетитор";
     byId("order-subject").value = item.name;
@@ -176,7 +213,11 @@ function openOrderForm(context) {
             }
         ), "Выберите дату");
     } else {
-        byId("order-date-input").min = toIsoDate(new Date());
+        let minDate = toIsoDate(new Date());
+        if (order && order.date_start < minDate) {
+            minDate = order.date_start.slice(0, 10);
+        }
+        byId("order-date-input").min = minDate;
     }
 
     AUTO_OPTION_NAMES.forEach(function (name) {
@@ -185,7 +226,11 @@ function openOrderForm(context) {
     // Индивидуальные занятия считаются за неделю курса, у репетитора их нет
     byId("option-personalized").disabled = !isCourse;
 
-    fillTimeOptions();
+    if (order) {
+        fillOrderForm(order);
+    } else {
+        fillTimeOptions();
+    }
     updateOrderSummary();
     bootstrap.Modal.getOrCreateInstance(byId("order-modal")).show();
 }
@@ -223,6 +268,9 @@ function initOrderForm() {
     const form = byId("order-form");
     form.addEventListener("input", onOrderFormChange);
     form.addEventListener("change", onOrderFormChange);
+    byId("order-modal").addEventListener("hidden.bs.modal", function () {
+        form.reset();
+    });
     form.addEventListener("submit", function (event) {
         event.preventDefault();
         if (orderSubmitHandler) {

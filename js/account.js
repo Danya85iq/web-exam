@@ -106,6 +106,7 @@ const OPTION_LABELS = {
 };
 
 let orderToDelete = null;
+let orderToEdit = null;
 
 function getModal(id) {
     return bootstrap.Modal.getOrCreateInstance(document.getElementById(id));
@@ -191,9 +192,52 @@ async function confirmDelete() {
     }
 }
 
+function openEditForm(order) {
+    const isCourse = Boolean(order.course_id);
+    const item = isCourse
+        ? findById(courses, order.course_id)
+        : findById(tutors, order.tutor_id);
+    if (!item) {
+        showNotification(
+            "Не найдены данные курса или репетитора для этой заявки", "danger"
+        );
+        return;
+    }
+    orderToEdit = order;
+    openOrderForm({
+        mode: isCourse ? "course" : "tutor",
+        item: item,
+        order: order
+    });
+}
+
+// Курс или репетитор у заявки не меняются, поэтому их id в PUT не передаём
+async function saveOrder() {
+    const button = document.getElementById("order-submit");
+    const data = collectOrderData();
+    delete data.course_id;
+    delete data.tutor_id;
+    button.disabled = true;
+    try {
+        const saved = await updateOrder(orderToEdit.id, data);
+        Object.assign(orderToEdit, data, saved);
+        renderOrders();
+        closeOrderForm();
+        showNotification("Заявка успешно изменена", "success");
+    } catch (error) {
+        showNotification(
+            "Не удалось изменить заявку: " + error.message, "danger"
+        );
+    } finally {
+        button.disabled = false;
+    }
+}
+
 function handleOrderAction(action, order) {
     if (action === "details") {
         showOrderDetails(order);
+    } else if (action === "edit") {
+        openEditForm(order);
     } else if (action === "delete") {
         askDeleteOrder(order);
     }
@@ -221,6 +265,8 @@ function initAccount() {
             }
         }
     );
+    initOrderForm();
+    setOrderSubmitHandler(saveOrder);
     document.getElementById("delete-confirm")
         .addEventListener("click", confirmDelete);
     loadAccountData();
