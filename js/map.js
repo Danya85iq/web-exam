@@ -101,14 +101,43 @@ function renderResourceCards(resources) {
     });
 }
 
+// Пустой поиск и ни одной отмеченной категории не ограничивают выдачу
 function getVisibleResources() {
-    return RESOURCES;
+    const query = document.getElementById("resource-search")
+        .value.trim().toLowerCase();
+    const categories = Array.from(document.querySelectorAll(
+        'input[name="resource-category"]:checked'
+    )).map(function (input) {
+        return input.value;
+    });
+    return RESOURCES.filter(function (resource) {
+        const matchesCategory = categories.length === 0
+            || categories.includes(resource.category);
+        const text = [
+            resource.name,
+            resource.description,
+            RESOURCE_CATEGORIES[resource.category],
+            resource.keywords.join(" ")
+        ].join(" ").toLowerCase();
+        return matchesCategory && text.includes(query);
+    });
+}
+
+function fitMapToMarks() {
+    if (!resourcesMap || resourcesMap.geoObjects.getLength() === 0) {
+        return;
+    }
+    resourcesMap.setBounds(resourcesMap.geoObjects.getBounds(), {
+        checkZoomRange: true,
+        zoomMargin: 40
+    });
 }
 
 function refreshResources() {
     const resources = getVisibleResources();
     renderResourceCards(resources);
     renderMapMarks(resources);
+    fitMapToMarks();
 }
 
 function focusResource(resourceId) {
@@ -130,6 +159,12 @@ function showMapMessage(text) {
 }
 
 function initMap() {
+    const form = document.getElementById("resource-search-form");
+    form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        refreshResources();
+    });
+    form.addEventListener("input", refreshResources);
     document.getElementById("resources-list").addEventListener(
         "click",
         function (event) {

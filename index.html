@@ -142,6 +142,47 @@
 
         <section id="map-section" class="page-section mb-5">
             <h2 class="mb-3">Карта учебных ресурсов</h2>
+            <form id="resource-search-form" class="mb-3">
+                <div class="row g-2 mb-2">
+                    <div class="col-12 col-md-9">
+                        <label class="visually-hidden" for="resource-search">Поиск ресурсов</label>
+                        <input type="search" class="form-control" id="resource-search" list="resource-terms" placeholder="Например: языковой клуб">
+                        <datalist id="resource-terms">
+                        <option value="Языковой клуб"></option>
+                        <option value="Курсы иностранного языка"></option>
+                        <option value="Библиотеки с ресурсами на иностранных языках"></option>
+                        <option value="Культурные центры"></option>
+                        <option value="Кафе языкового обмена"></option>
+                        </datalist>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <button type="submit" class="btn btn-primary w-100">Найти</button>
+                    </div>
+                </div>
+                <fieldset>
+                    <legend class="visually-hidden">Тип ресурса</legend>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="resource-category" value="education" id="category-education" checked>
+                        <label class="form-check-label" for="category-education">Образовательные учреждения</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="resource-category" value="community" id="category-community" checked>
+                        <label class="form-check-label" for="category-community">Общественные центры</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="resource-category" value="library" id="category-library" checked>
+                        <label class="form-check-label" for="category-library">Публичные библиотеки</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="resource-category" value="private" id="category-private" checked>
+                        <label class="form-check-label" for="category-private">Частные языковые курсы</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="resource-category" value="cafe" id="category-cafe" checked>
+                        <label class="form-check-label" for="category-cafe">Языковые кафе и клубы</label>
+                    </div>
+                </fieldset>
+            </form>
             <div class="row g-3">
                 <div class="col-12 col-lg-8">
                     <div id="map" class="map-container rounded border"></div>
